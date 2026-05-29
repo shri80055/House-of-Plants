@@ -14,6 +14,7 @@ import Wishlist from './pages/Wishlist';
 import Checkout from './pages/Checkout';
 import Categories from './pages/Categories';
 import Blog from './pages/Blog';
+import BlogDetails from './pages/BlogDetails';
 import About from './pages/About';
 import Profile from './pages/Profile';
 import Contact from './pages/Contact';
@@ -23,6 +24,9 @@ import DashboardOverview from './pages/admin/DashboardOverview';
 import PlantManager from './pages/admin/PlantManager';
 import AdminOrders from './pages/admin/AdminOrders';
 import CartDrawer from './components/layout/CartDrawer';
+import FAQ from './pages/FAQ';
+import TrackOrder from './pages/TrackOrder';
+import NotFound from './pages/NotFound';
 
 function LenisSetup() {
   useEffect(() => {
@@ -89,12 +93,18 @@ function App() {
                 
                 <Route path="/categories" element={<Categories />} />
                 <Route path="/blog" element={<Blog />} />
+                <Route path="/blog/:slug" element={<BlogDetails />} />
+                
                 <Route path="/about" element={<About />} />
                 <Route path="/profile" element={<Profile />} />
+                <Route path="/faq" element={<FAQ />} />
+                <Route path="/track-order" element={<TrackOrder />} />
+                <Route path='/404' element={<NotFound />} />
                 
                 {/* Placeholders */}
                 <Route path="/category/:id" element={<PlaceholderPage title="Category Details" />} />
                 <Route path="/contact" element={<Contact />} />
+                <Route path="*" element={<NotFound />} />
               </Routes>
             </main>
             <Footer />

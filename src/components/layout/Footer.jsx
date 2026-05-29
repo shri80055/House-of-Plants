@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, Share2, Camera, ArrowRight } from 'lucide-react';
-import logo from '../../Image/logo.png';
+// import logo from '../../Image/logo.png';
 const Footer = () => {
   return (
     <footer className="bg-forest-900 text-offwhite pt-20 pb-10 border-t border-forest-800">
@@ -10,7 +10,8 @@ const Footer = () => {
           {/* Brand */}
           <div className="space-y-6">
             
-            <img src={logo} alt="House of Plants Logo" className="w-auto h-16 object-contain" />
+            {/* <img src={logo} alt="House of Plants Logo" className="w-auto h-16 object-contain" /> */}
+            <h1 className="text-4xl font-heading font-bold text-forest-100 logo-font">House of Plants</h1>
             <p className="text-forest-100 font-light max-w-sm">
               Bringing nature, positivity, and wellness into your modern living space.
             </p>

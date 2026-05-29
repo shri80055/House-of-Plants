@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Mail, Lock, User, ArrowRight } from 'lucide-react';
+import AuthImg from '../Image/auth.jpg';
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -149,7 +150,7 @@ const Auth = () => {
       {/* Image Section */}
       <div className="hidden lg:block w-1/2 relative bg-forest-900">
         <img 
-          src="https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&q=80&w=1500" 
+          src={AuthImg} 
           alt="Plants" 
           className="absolute inset-0 w-full h-full object-cover opacity-80"
         />

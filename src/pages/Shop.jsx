@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePlants } from '../context/PlantContext';
 import { useCart } from '../context/CartContext';
 import { Search, Filter, ShoppingBag, Eye, Star, Heart } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
+import { mockCategories } from '../data/mockData';
 
 const Shop = () => {
   const { plants } = usePlants();
@@ -12,11 +13,20 @@ const Shop = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filter, setFilter] = useState(location.state?.filter || 'All');
 
-  const categories = ['All', 'Air Purifier', 'Low Maintenance', 'Wealth', 'Beginner Friendly', 'Accessories'];
+  useEffect(() => {
+    if (location.state?.filter) {
+      setFilter(location.state.filter);
+    }
+  }, [location.state?.filter]);
 
-  const filteredPlants = plants.filter(plant => {
+  const categories = ['All', ...mockCategories.map((c) => c.name)];
+
+  const filteredPlants = plants.filter((plant) => {
     const matchesSearch = plant.name.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesFilter = filter === 'All' || plant.badges.includes(filter);
+    const matchesFilter =
+      filter === 'All' ||
+      plant.category === filter ||
+      (plant.badges && plant.badges.includes(filter));
     return matchesSearch && matchesFilter;
   });
 

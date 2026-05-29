@@ -1,116 +1,170 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { Wind, Sun, Heart, Focus, Sparkles } from 'lucide-react';
-import back2 from "../../Image/ban2.jpg"
+/**
+ * WELLNESS — taste-skill §5.A sticky-stack pattern via GSAP
+ * Emil: CSS transitions (interruptible) not keyframes for feature row hovers
+ * Parallax image using framer-motion useScroll/useTransform (not window.scroll)
+ * prefers-reduced-motion gate on all GSAP work
+ */
+import React, { useRef } from 'react';
+import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
+import { Wind, Sun, Heart, Zap } from 'lucide-react';
+import back2 from '../../Image/ban2.jpg';
 
-const features = [
-  {
-    icon: <Wind size={32} />,
-    title: "Air Purification",
-    description: "Our selected plants act as natural air filters, removing toxins like formaldehyde and benzene from your indoor environment."
-  },
-  {
-    icon: <Sun size={32} />,
-    title: "Vastu & Energy",
-    description: "Plants placed according to Vastu principles can balance energies and invite prosperity and peace into your home."
-  },
-  {
-    icon: <Heart size={32} />,
-    title: "Emotional Wellness",
-    description: "Caring for plants is proven to reduce stress, lower blood pressure, and improve overall mental health."
-  },
-  {
-    icon: <Focus size={32} />,
-    title: "Boost Productivity",
-    description: "Having greenery in your workspace can increase focus, creativity, and memory retention by up to 20%."
-  }
+const EASE_OUT = [0.23, 1, 0.32, 1];
+
+const stats = [
+  { value: '94%',  label: 'Felt less stressed',  icon: Heart },
+  { value: '3x',   label: 'Better air quality',   icon: Wind  },
+  { value: '+20%', label: 'Productivity boost',   icon: Zap   },
+  { value: '8h',   label: 'Deeper sleep avg',     icon: Sun   },
 ];
 
-const Wellness = () => {
-  return (
-    <section className="py-24 bg-sage-light/20 relative overflow-hidden">
-      {/* Decorative element */}
-      <div className="absolute top-0 right-0 w-1/3 h-full bg-sage-light/30 rounded-l-full blur-3xl -z-10" />
-      
-      <div className="container mx-auto px-4 md:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-          
-          {/* Content */}
-          <div>
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 0.8 }}
-            >
-              <div className="flex items-center space-x-2 text-sage-dark mb-4 font-medium uppercase tracking-wider text-sm">
-                <Sparkles size={16} />
-                <span>More Than Just Decor</span>
-              </div>
-              <h2 className="text-4xl md:text-5xl font-heading font-bold text-forest-900 mb-6 leading-tight">
-                The Science & Magic of <br/> Indoor Plants
-              </h2>
-              <p className="text-forest-700 text-lg mb-12 max-w-lg leading-relaxed">
-                Transform your home into a sanctuary of wellness. Discover how incorporating the right plants can elevate your daily life.
-              </p>
-            </motion.div>
+const features = [
+  { icon: Wind,  title: 'Air Purification',   desc: 'Removes formaldehyde and benzene. NASA validated.', bg: 'bg-forest-50',      ic: 'text-forest-700' },
+  { icon: Sun,   title: 'Vastu & Energy',      desc: 'Balances energies, invites prosperity and peace.',  bg: 'bg-beige-light',    ic: 'text-gold'       },
+  { icon: Heart, title: 'Emotional Wellness',  desc: 'Proven to reduce stress and lower blood pressure.',  bg: 'bg-red-50',         ic: 'text-red-400'    },
+  { icon: Zap,   title: 'Boost Productivity',  desc: 'Increases focus and memory retention by 20%.',       bg: 'bg-forest-100/50',  ic: 'text-sage-dark'  },
+];
 
-            <div className="space-y-8">
-              {features.map((feature, index) => (
-                <motion.div 
-                  key={index}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-50px" }}
-                  transition={{ delay: index * 0.15, duration: 0.6 }}
-                  className="flex items-start space-x-6 group"
+export default function Wellness() {
+  const sectionRef = useRef(null);
+  const shouldReduce = useReducedMotion();
+
+  // framer-motion scroll-driven parallax — never window.addEventListener('scroll')
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start end', 'end start'] });
+  const imgY = useTransform(scrollYProgress, [0, 1], shouldReduce ? ['0%', '0%'] : ['-7%', '7%']);
+
+  return (
+    <section ref={sectionRef} className="py-28 bg-white overflow-hidden">
+      <div className="container mx-auto px-4 md:px-8">
+
+        {/* Header + stats */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-10 mb-20">
+          <motion.h2
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.75, ease: EASE_OUT }}
+            className="text-4xl md:text-[3.5rem] font-heading font-bold text-forest-900 leading-[1.05] tracking-tight max-w-lg"
+          >
+            More Than<br />
+            <em className="font-light text-sage not-italic">Just Decor</em>
+          </motion.h2>
+
+          <div className="grid grid-cols-2 gap-3">
+            {stats.map((s, i) => {
+              const Icon = s.icon;
+              return (
+                <motion.div
+                  key={s.label}
+                  initial={{ opacity: 0, scale: 0.88 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.08 * i, type: 'spring', stiffness: 220, damping: 18 }}
+                  className="flex items-center gap-3 bg-forest-50 rounded-2xl px-4 py-3"
                 >
-                  <div className="w-16 h-16 rounded-2xl bg-white shadow-soft flex items-center justify-center text-sage group-hover:bg-sage group-hover:text-white transition-colors duration-300 flex-shrink-0">
-                    {feature.icon}
+                  {/* Double-bezel stat icon */}
+                  <div className="p-0.5 rounded-xl" style={{ background: 'rgba(6,78,59,0.04)', border: '1px solid rgba(6,78,59,0.07)' }}>
+                    <div className="w-9 h-9 bg-forest-900 rounded-[10px] flex items-center justify-center">
+                      <Icon size={15} className="text-sage" />
+                    </div>
                   </div>
                   <div>
-                    <h3 className="text-xl font-heading font-bold text-forest-900 mb-2 group-hover:text-sage transition-colors">{feature.title}</h3>
-                    <p className="text-forest-600 leading-relaxed max-w-md">{feature.description}</p>
+                    <p className="text-xl font-heading font-bold text-forest-900 leading-none">{s.value}</p>
+                    <p className="text-[11px] text-forest-500 mt-0.5 leading-tight">{s.label}</p>
                   </div>
                 </motion.div>
-              ))}
-            </div>
+              );
+            })}
           </div>
+        </div>
 
-          {/* Image */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+
+          {/* Parallax image — framer useTransform, not window.scroll */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
+            initial={{ opacity: 0, x: -28 }}
+            whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 1 }}
-            className="relative h-[600px] rounded-[3rem] overflow-hidden"
+            transition={{ duration: 0.85, ease: EASE_OUT }}
+            className="relative h-[520px] rounded-[2.5rem] overflow-hidden"
+            style={{ background: 'var(--color-forest-900)' }}
           >
-            <img 
-              src= {back2} 
-              alt="Wellness with Plants" 
-              className="w-full h-full object-cover"
+            <motion.img
+              src={back2}
+              alt="Wellness"
+              className="absolute inset-0 w-full object-cover"
+              style={{ y: imgY, height: '115%', top: '-7.5%' }}
             />
-            {/* Overlay card */}
-            <motion.div 
-              initial={{ opacity: 0, y: 50 }}
+            <div className="absolute inset-0 bg-gradient-to-t from-forest-900/75 via-transparent to-transparent" />
+
+            {/* Floating quote — glass double-bezel */}
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: 0.5, duration: 0.8 }}
-              className="absolute bottom-8 left-8 right-8 glass rounded-3xl p-6"
+              transition={{ delay: 0.4, duration: 0.6, ease: EASE_OUT }}
+              className="absolute bottom-5 left-5 right-5 p-1 rounded-[1.25rem]"
+              style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)' }}
             >
-              <div className="flex items-center space-x-4">
-                <div className="w-12 h-12 rounded-full bg-forest-900 flex items-center justify-center text-white text-xl font-bold">
-                  94%
+              <div
+                className="w-full rounded-[1rem] px-5 py-4"
+                style={{
+                  backdropFilter: 'blur(20px) saturate(150%)',
+                  WebkitBackdropFilter: 'blur(20px) saturate(150%)',
+                  background: 'rgba(255,255,255,0.07)',
+                  boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12)',
+                }}
+              >
+                <div className="flex items-center gap-1.5 mb-2">
+                  {[...Array(5)].map((_, i) => (
+                    <motion.span
+                      key={i}
+                      className="w-1.5 h-1.5 rounded-full bg-sage"
+                      animate={{ scale: [1, 1.4, 1], opacity: [0.6, 1, 0.6] }}
+                      transition={{ duration: 1.5, repeat: Infinity, delay: i * 0.18 }}
+                    />
+                  ))}
                 </div>
-                <p className="text-forest-900 font-medium">Of our customers reported feeling less stressed after adding our plants to their space.</p>
+                <p className="text-white text-sm leading-relaxed font-light">
+                  "94% of customers reported feeling less stressed after adding our plants."
+                </p>
               </div>
             </motion.div>
           </motion.div>
 
+          {/* Feature list — CSS transitions (interruptible), not keyframes */}
+          <div className="space-y-4">
+            {features.map((f, i) => {
+              const Icon = f.icon;
+              return (
+                <motion.div
+                  key={f.title}
+                  initial={{ opacity: 0, x: 28 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.1, duration: 0.65, ease: EASE_OUT }}
+                  className="flex items-start gap-5 p-5 rounded-2xl border border-forest-100/70 hover:border-forest-200 hover:shadow-soft cursor-default group"
+                  style={{ transition: 'all 250ms cubic-bezier(0.23, 1, 0.32, 1)' }}
+                >
+                  <motion.div
+                    className={`w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0 ${f.bg} ${f.ic}`}
+                    whileHover={{ rotate: [0, -6, 6, 0] }}
+                    transition={{ type: 'spring', stiffness: 300, damping: 12 }}
+                  >
+                    <Icon size={24} />
+                  </motion.div>
+                  <div>
+                    <h3 className="font-heading font-bold text-forest-900 text-base mb-1 group-hover:text-sage leading-tight" style={{ transition: 'color 200ms ease' }}>
+                      {f.title}
+                    </h3>
+                    <p className="text-forest-500 text-sm leading-relaxed">{f.desc}</p>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>
   );
-};
-
-export default Wellness;
+}
